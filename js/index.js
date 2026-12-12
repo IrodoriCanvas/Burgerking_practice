@@ -54,3 +54,95 @@ spyEls.forEach(function (spyEl) {
     .setClassToggle(spyEl, 'show')
     .addTo(new ScrollMagic.Controller());
 });
+
+
+
+/* ===== 앱 혜택 폰 화면 세로 스크롤 + 가로 슬라이드 ===== */
+(function initAppPhoneSlide() {
+  const screenBox = document.querySelector('.app-sec .screen-box');
+  const screen = document.querySelector('.app-sec .screen');
+  if (!screenBox || !screen) return;
+
+  const originalImages = Array.from(screen.querySelectorAll('img'));
+  if (originalImages.length === 0) return;
+
+  // 무한 루프용 첫 번째 이미지 복제
+  const firstClone = originalImages[0].cloneNode(true);
+  screen.appendChild(firstClone);
+
+  const slides = Array.from(screen.querySelectorAll('img'));
+  let currentIndex = 0;
+  let timerId = null;
+
+  function resetPositions() {
+    screen.style.transition = 'none';
+    screen.style.transform = 'translateX(0px)';
+    slides.forEach(function (img) {
+      img.style.transition = 'none';
+      img.style.transform = 'translateY(0px)';
+    });
+  }
+
+  function runStep() {
+    const boxWidth = screenBox.clientWidth;
+    const boxHeight = screenBox.clientHeight;
+    const currentImg = slides[currentIndex];
+
+    // 이미지가 액정보다 길면 세로로 살짝 이동(최대 120px)
+    const extraHeight = Math.max(0, currentImg.clientHeight - boxHeight);
+    const moveY = extraHeight > 0 ? Math.min(120, extraHeight) : 0;
+
+    // 1. 세로 스크롤
+    currentImg.style.transition = 'transform 0.8s ease';
+    currentImg.style.transform = 'translateY(-' + moveY + 'px)';
+
+    // 2. 다음 이미지로 가로 슬라이드
+    setTimeout(function () {
+      currentIndex += 1;
+      screen.style.transition = 'transform 0.6s ease';
+      screen.style.transform = 'translateX(-' + (currentIndex * boxWidth) + 'px)';
+
+      // 복제 슬라이드까지 넘어갔으면 원위치로 리셋
+      if (currentIndex === originalImages.length) {
+        setTimeout(function () {
+          resetPositions();
+          currentIndex = 0;
+        }, 650);
+      }
+    }, 1100);
+  }
+
+  function startLoop() {
+    if (timerId) return;
+    resetPositions();
+    runStep();
+    timerId = setInterval(runStep, 2600);
+  }
+
+  // .app-sec이 scroll-spy로 .show가 붙을 때 시작 (없으면 바로 시작)
+  const appSec = document.querySelector('.app-sec');
+  if (appSec && appSec.classList.contains('scroll-spy')) {
+    const observer = new MutationObserver(function () {
+      if (appSec.classList.contains('show')) {
+        startLoop();
+        observer.disconnect();
+      }
+    });
+    observer.observe(appSec, { attributes: true, attributeFilter: ['class'] });
+
+    // 이미 .show가 붙어있는 상태라면 즉시 실행
+    if (appSec.classList.contains('show')) {
+      startLoop();
+      observer.disconnect();
+    }
+  } else {
+    startLoop();
+  }
+
+  // 창 크기 변경 시 가로 위치 보정
+  window.addEventListener('resize', _.throttle(function () {
+    const boxWidth = screenBox.clientWidth;
+    screen.style.transition = 'none';
+    screen.style.transform = 'translateX(-' + (currentIndex * boxWidth) + 'px)';
+  }, 200));
+})();
