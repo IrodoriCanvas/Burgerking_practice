@@ -45,7 +45,7 @@
   color: #d62300;
 }
 
-#head_layout .item-contents {
+/* #head_layout .item-contents {
   position: fixed;
   top: 90px;
   left: 0;
@@ -58,6 +58,7 @@
 
 #head_layout .item:hover .item-contents {
   display: block;
+  background-color:#502314;
 }
 
 #head_layout .contents-menu {
@@ -66,6 +67,7 @@
   max-width: 1400px;
   margin: auto;
   padding: 18px 0 24px 280px;
+  color: #f5ebde;
 }
 
 #head_layout .contents-menu a {
@@ -76,6 +78,50 @@
 #head_layout .contents-menu a:hover {
   color: #d62300;
   text-decoration: underline;
+} */
+
+#head_layout .item {
+  position: relative;
+}
+
+/* 기본 상태는 숨김 */
+#head_layout .item-contents {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  background-color: #502314;
+  border-radius: 999px;
+  box-shadow: 0 8px 16px rgba(80, 35, 20, .15);
+  z-index: 110;
+}
+
+/* 마우스 올렸을 때 알약 모양 서브메뉴 표시 */
+#head_layout .item:hover .item-contents {
+  display: block;
+}
+
+/* 알약 안쪽 링크 가로 배치 및 여백 */
+#head_layout .contents-menu {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 14px 34px;
+  margin: 0;
+}
+
+#head_layout .contents-menu a {
+  font-size: 16px;
+  font-weight: 500;
+  color: #e8dac9; /* 배경(#502314) 위에서 잘 보이는 밝은 크림/베이지 톤 */
+  white-space: nowrap;
+}
+
+#head_layout .contents-menu a:hover {
+  color: #f9b81f; /* 호버 시 강조색*/
+  text-decoration: none;
 }
 
 .head-btns {
